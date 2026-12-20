@@ -13,542 +13,250 @@ const PORT = process.env.PORT || 3000;
 app.use(express.static("public"));
 
 const QUESTIONS = [
-  {
-    cat: "IDENTIFICĂ ALIAJUL",
-    q: "Din ce elemente este formată alama?",
-    a: ["Cupru și zinc", "Cupru și staniu", "Fier și carbon", "Aluminiu și magneziu"],
-    correct: 0
-  },
-  {
-    cat: "IDENTIFICĂ ALIAJUL",
-    q: "Ce aliaj este format în principal din cupru și staniu?",
-    a: ["Alamă", "Bronz", "Oțel", "Duraluminiu"],
-    correct: 1
-  },
-  {
-    cat: "BAZELE ALIAJELOR",
-    q: "Ce reprezintă un aliaj?",
-    a: [
-      "Un amestec de două sau mai multe elemente, dintre care cel puțin unul este metal",
-      "Un metal pur",
-      "Un amestec exclusiv de nemetale",
-      "Un compus format numai din oxigen"
-    ],
-    correct: 0
-  },
-  {
-    cat: "BAZELE ALIAJELOR",
-    q: "Care este principalul scop al obținerii aliajelor?",
-    a: [
-      "Schimbarea culorii metalelor",
-      "Îmbunătățirea proprietăților materialelor",
-      "Reducerea numărului de atomi",
-      "Transformarea metalelor în gaze"
-    ],
-    correct: 1
-  },
-  {
-    cat: "PROVOCARE SPECIALĂ",
-    special: true,
-    bonus: 2,
-    q: "De ce oțelul este considerat un aliaj, deși conține în principal fier?",
-    a: [
-      "Pentru că fierul este amestecat cu carbon și poate conține alte elemente",
-      "Pentru că este format doar din fier",
-      "Pentru că este un nemetal",
-      "Pentru că nu are structură cristalină"
-    ],
-    correct: 0
-  },
-  {
-    cat: "STRUCTURA ALIAJELOR",
-    q: "Într-o soluție solidă de substituție, atomii adăugați...",
-    a: [
-      "Ocupă spațiile libere",
-      "Înlocuiesc unii atomi ai metalului de bază",
-      "Dispar din structură",
-      "Se transformă în molecule de apă"
-    ],
-    correct: 1
-  },
-  {
-    cat: "STRUCTURA ALIAJELOR",
-    q: "Unde se află atomii într-o soluție solidă interstițială?",
-    a: [
-      "În spațiile dintre atomii rețelei",
-      "Doar la suprafață",
-      "În locul tuturor atomilor de fier",
-      "În afara cristalului"
-    ],
-    correct: 0
-  },
-  {
-    cat: "STRUCTURA ALIAJELOR",
-    q: "Care este un exemplu cunoscut de atom mic care ocupă spațiile interstițiale în fier?",
-    a: ["Cuprul", "Carbonul", "Aurul", "Argintul"],
-    correct: 1
-  },
-  {
-    cat: "PROPRIETĂȚI",
-    q: "Ce înseamnă duritatea unui material?",
-    a: [
-      "Rezistența la zgâriere și pătrunderea unui corp",
-      "Capacitatea de a pluti",
-      "Capacitatea de a se evapora",
-      "Culoarea materialului"
-    ],
-    correct: 0
-  },
-  {
-    cat: "PROVOCARE SPECIALĂ",
-    special: true,
-    bonus: 2,
-    q: "Ce element contribuie la rezistența la coroziune a oțelului inoxidabil?",
-    a: ["Sodiu", "Crom", "Plumb", "Calciu"],
-    correct: 1
-  },
-  {
-    cat: "PROPRIETĂȚI",
-    q: "Ce descrie ductilitatea?",
-    a: [
-      "Capacitatea de a fi tras în fire fără să se rupă",
-      "Capacitatea de a se dizolva în apă",
-      "Capacitatea de a deveni transparent",
-      "Capacitatea de a absorbi lumina"
-    ],
-    correct: 0
-  },
-  {
-    cat: "PROPRIETĂȚI",
-    q: "Ce este coroziunea?",
-    a: [
-      "Degradarea unui material prin reacții cu mediul înconjurător",
-      "Creșterea masei prin încălzire",
-      "Transformarea metalului în plastic",
-      "Topirea instantanee a metalului"
-    ],
-    correct: 0
-  },
-  {
-    cat: "APLICAȚII",
-    q: "Ce aliaj este cunoscut pentru memoria formei?",
-    a: ["Fontă", "Nitinol", "Alamă", "Bronz"],
-    correct: 1
-  },
-  {
-    cat: "APLICAȚII",
-    q: "Ce aliaj este utilizat în industria aerospațială datorită raportului bun rezistență/greutate?",
-    a: ["Duraluminiu", "Fontă", "Plumb", "Oțel carbon obișnuit"],
-    correct: 0
-  },
-  {
-    cat: "PROVOCARE SPECIALĂ",
-    special: true,
-    bonus: 3,
-    q: "Un avion are nevoie de componente ușoare, dar rezistente. Care este alegerea cea mai potrivită dintre următoarele?",
-    a: ["Plumb", "Duraluminiu", "Fontă", "Cupru pur"],
-    correct: 1
-  },
-  {
-    cat: "ALIAJE FEROASE",
-    q: "Care este elementul principal al aliajelor feroase?",
-    a: ["Aluminiu", "Cupru", "Fier", "Zinc"],
-    correct: 2
-  },
-  {
-    cat: "ALIAJE FEROASE",
-    q: "Care este diferența principală dintre oțel și fontă?",
-    a: [
-      "Conținutul de carbon",
-      "Culoarea",
-      "Prezența exclusivă a cuprului",
-      "Faptul că fonta nu conține fier"
-    ],
-    correct: 0
-  },
-  {
-    cat: "ALIAJE FEROASE",
-    q: "Care dintre următoarele este un aliaj feros?",
-    a: ["Alamă", "Bronz", "Oțel", "Duraluminiu"],
-    correct: 2
-  },
-  {
-    cat: "ALIAJE NEFEROASE",
-    q: "Care dintre următoarele este un aliaj neferos?",
-    a: ["Oțel", "Fontă", "Alamă", "Oțel inoxidabil"],
-    correct: 2
-  },
-  {
-    cat: "PROVOCARE SPECIALĂ",
-    special: true,
-    bonus: 3,
-    q: "Un instrument muzical trebuie să fie rezistent la coroziune și să poată fi prelucrat ușor. Ce aliaj este o alegere potrivită?",
-    a: ["Alamă", "Fontă", "Plumb", "Oțel obișnuit"],
-    correct: 0
-  },
-  {
-    cat: "UTILIZĂRI",
-    q: "De ce este folosit bronzul la fabricarea unor sculpturi și obiecte decorative?",
-    a: [
-      "Are proprietăți potrivite pentru turnare și rezistență",
-      "Este mai ușor decât aerul",
-      "Este un material organic",
-      "Se dizolvă în apă"
-    ],
-    correct: 0
-  },
-  {
-    cat: "UTILIZĂRI",
-    q: "Unde este utilizat frecvent oțelul?",
-    a: [
-      "În construcții și infrastructură",
-      "Numai în industria alimentară",
-      "Doar la fabricarea hârtiei",
-      "Exclusiv în medicină"
-    ],
-    correct: 0
-  },
-  {
-    cat: "UTILIZĂRI",
-    q: "De ce se utilizează aliajele de aluminiu în transporturi?",
-    a: [
-      "Pentru masa redusă și proprietățile mecanice utile",
-      "Pentru că sunt întotdeauna mai grele decât fierul",
-      "Pentru că nu pot fi deformate",
-      "Pentru că sunt lichide la temperatura camerei"
-    ],
-    correct: 0
-  },
-  {
-    cat: "PROVOCARE SPECIALĂ",
-    special: true,
-    bonus: 3,
-    q: "Un implant medical trebuie să fie rezistent și compatibil cu organismul. Ce aliaj este cunoscut pentru utilizări biomedicale?",
-    a: ["Nitinol", "Fontă cenușie", "Alamă obișnuită", "Plumb"],
-    correct: 0
-  },
-  {
-    cat: "ADEVĂRAT SAU FALS",
-    q: "Carbonul este un metal.",
-    a: ["Adevărat", "Fals"],
-    correct: 1
-  },
-  {
-    cat: "ADEVĂRAT SAU FALS",
-    q: "Toate aliajele conțin exclusiv metale.",
-    a: ["Adevărat", "Fals"],
-    correct: 1
-  },
-  {
-    cat: "ADEVĂRAT SAU FALS",
-    q: "Alama este un aliaj pe bază de cupru și zinc.",
-    a: ["Adevărat", "Fals"],
-    correct: 0
-  },
-  {
-    cat: "PROVOCARE SPECIALĂ",
-    special: true,
-    bonus: 3,
-    q: "De ce reciclarea unor aliaje complexe poate fi dificilă?",
-    a: [
-      "Nu pot fi încălzite",
-      "Separarea elementelor componente poate fi complicată",
-      "Sunt întotdeauna radioactive",
-      "Nu conțin atomi"
-    ],
-    correct: 1
-  },
-  {
-    cat: "PROVOCARE FINALĂ",
-    q: "Care afirmație despre aliaje este corectă?",
-    a: [
-      "Proprietățile lor depind de compoziție și structură",
-      "Toate au aceleași proprietăți",
-      "Nu pot fi reciclate",
-      "Sunt întotdeauna mai moi decât metalele pure"
-    ],
-    correct: 0
-  },
-  {
-    cat: "MISIUNEA FINALĂ",
-    q: "Ai nevoie de un material pentru o piesă de avion: ușor, rezistent și potrivit pentru aplicații structurale. Ce alegi?",
-    a: ["Fontă", "Duraluminiu", "Plumb pur", "Sare"],
-    correct: 1
-  }
+  {cat:"IDENTIFICĂ ALIAJUL",q:"Din ce elemente este formată alama?",a:["Cupru și zinc","Cupru și staniu","Fier și carbon","Aluminiu și magneziu"],correct:0,explain:"Alama este un aliaj format în principal din cupru și zinc."},
+  {cat:"IDENTIFICĂ ALIAJUL",q:"Ce aliaj este format în principal din cupru și staniu?",a:["Alamă","Bronz","Oțel","Duraluminiu"],correct:1,explain:"Bronzul tradițional conține cupru și staniu."},
+  {cat:"PROPRIETĂȚI",q:"Ce reprezintă un aliaj?",a:["Un metal pur","Un amestec de două sau mai multe elemente, dintre care cel puțin unul este metal","Un compus exclusiv nemetalic","Un tip de plastic"],correct:1,explain:"Aliajele sunt materiale obținute prin combinarea elementelor, cel puțin unul fiind metal."},
+  {cat:"STRUCTURA ATOMICĂ",q:"Ce se întâmplă într-o soluție solidă de substituție?",a:["Atomii adăugați înlocuiesc atomii metalului de bază","Atomii dispar","Se formează doar molecule de apă","Atomii rămân exclusiv la suprafață"],correct:0,explain:"Atomii elementului adăugat înlocuiesc o parte dintre atomii rețelei metalice."},
+  {cat:"STRUCTURA ATOMICĂ",q:"Unde se poziționează atomii într-o soluție solidă interstițială?",a:["În afara materialului","În spațiile dintre atomii rețelei metalice","Doar la suprafață","În locul tuturor atomilor metalici"],correct:1,explain:"Atomii mici ocupă spațiile interstițiale din rețeaua cristalină."},
+  {cat:"PROPRIETĂȚI",q:"Ce element oferă oțelului inoxidabil rezistență la coroziune?",a:["Sodiu","Crom","Calciu","Plumb"],correct:1,explain:"Cromul formează un strat protector la suprafața oțelului."},
+  {cat:"PROPRIETĂȚI",q:"Ce înseamnă ductilitatea?",a:["Capacitatea de a fi transformat în fire","Capacitatea de a pluti","Rezistența la temperaturi scăzute","Capacitatea de a atrage magneți"],correct:0,explain:"Ductilitatea este capacitatea unui material de a fi tras în fire."},
+  {cat:"APLICAȚII",q:"Ce aliaj este cunoscut pentru memoria formei?",a:["Fontă","Nitinol","Alamă","Bronz"],correct:1,explain:"Nitinolul este un aliaj de nichel și titan cu proprietatea memoriei formei."},
+  {cat:"APLICAȚII",q:"Ce aliaj de aluminiu este folosit în industria aerospațială?",a:["Duraluminiu","Fontă","Alamă","Oțel carbon"],correct:0,explain:"Duraluminiul are un raport bun între rezistență și greutate."},
+  {cat:"ADEVĂRAT SAU FALS",q:"Carbonul este un metal.",a:["Adevărat","Fals"],correct:1,explain:"Carbonul este un nemetal, dar este important în obținerea oțelului."},
+  {cat:"ADEVĂRAT SAU FALS",q:"Toate aliajele conțin exclusiv metale.",a:["Adevărat","Fals"],correct:1,explain:"Oțelul conține carbon, care este un nemetal."},
+  {cat:"APLICAȚII",q:"Care este principalul component metalic al oțelului?",a:["Cuprul","Fierul","Aluminiul","Nichelul"],correct:1,explain:"Oțelul este un aliaj pe bază de fier și carbon."},
+  {cat:"PROPRIETĂȚI",q:"Ce este maleabilitatea?",a:["Capacitatea de a fi transformat în foi subțiri","Capacitatea de a se evapora","Capacitatea de a se dizolva în apă","Capacitatea de a conduce sunetul"],correct:0,explain:"Maleabilitatea permite deformarea materialului în foi fără rupere."},
+  {cat:"IDENTIFICĂ ALIAJUL",q:"Care dintre următoarele este un aliaj al fierului cu un conținut mai mare de carbon decât oțelul?",a:["Bronz","Fontă","Alamă","Nitinol"],correct:1,explain:"Fonta este un aliaj fier-carbon cu un conținut mai ridicat de carbon decât oțelul."},
+  {cat:"APLICAȚII",q:"De ce se utilizează aliaje în construcția aeronavelor?",a:["Pentru că sunt întotdeauna transparente","Pentru a obține materiale rezistente și ușoare","Pentru că nu conțin metale","Pentru că se dizolvă ușor"],correct:1,explain:"Greutatea redusă și rezistența mecanică sunt esențiale în aviație."},
+  {cat:"PROVOCARE",q:"De ce este oțelul inoxidabil mai rezistent la coroziune decât oțelul obișnuit?",a:["Conține crom care formează un strat protector","Nu conține fier","Este fabricat din plastic","Nu reacționează niciodată cu alte substanțe"],correct:0,explain:"Stratul pasiv bogat în crom protejează materialul împotriva coroziunii."},
+  {cat:"PROVOCARE",q:"De ce poate fi mai rezistent un aliaj decât metalul pur?",a:["Elementele adăugate pot împiedica deplasarea straturilor atomice","Are întotdeauna mai puțini atomi","Este întotdeauna mai ușor","Nu are structură cristalină"],correct:0,explain:"Elementele de aliere pot îngreuna deformarea structurii metalice."},
+  {cat:"APLICAȚII",q:"Ce aliaj este folosit frecvent la fabricarea instrumentelor muzicale de suflat?",a:["Alamă","Fontă","Duraluminiu","Oțel carbon"],correct:0,explain:"Alama este folosită la instrumente precum trompeta și trombonul."},
+  {cat:"RECICLARE",q:"De ce este importantă reciclarea aliajelor?",a:["Reduce consumul de resurse și energie","Transformă orice metal în aur","Elimină complet poluarea","Face materialele imposibil de reutilizat"],correct:0,explain:"Reciclarea poate economisi materii prime și energie."},
+  {cat:"RECICLARE",q:"Care poate fi o dificultate în reciclarea aliajelor complexe?",a:["Nu pot fi încălzite","Separarea elementelor componente poate fi dificilă","Nu conțin atomi","Sunt întotdeauna radioactive"],correct:1,explain:"Componentele unui aliaj pot fi greu de separat."},
+  {cat:"PROVOCARE",q:"Un material trebuie să fie ușor, dar rezistent. Ce proprietate este deosebit de importantă?",a:["Raportul rezistență/greutate","Culoarea","Transparența","Mirosul"],correct:0,explain:"Un raport bun între rezistență și greutate este valoros în transport și aviație."},
+  {cat:"IDENTIFICĂ ALIAJUL",q:"Ce element se adaugă în principal fierului pentru obținerea oțelului?",a:["Carbon","Aur","Argint","Mercur"],correct:0,explain:"Oțelul este format în principal din fier și carbon."},
+  {cat:"PROVOCARE",q:"De ce nu este suficient să alegem un material doar după duritate?",a:["Trebuie luate în calcul și alte proprietăți, precum ductilitatea și rezistența la coroziune","Duritatea nu există","Toate materialele au aceeași duritate","Duritatea indică doar culoarea"],correct:0,explain:"Alegerea materialului depinde de utilizare și de mai multe proprietăți."},
+  {cat:"APLICAȚII",q:"Ce avantaj oferă aliajele în fabricarea podurilor?",a:["Pot oferi rezistență mecanică și durabilitate","Sunt întotdeauna transparente","Nu au greutate","Nu necesită întreținere niciodată"],correct:0,explain:"Aliajele structurale pot suporta sarcini importante."},
+  {cat:"MISIUNE SPECIALĂ",q:"Un obiect trebuie să fie rezistent la coroziune și să fie folosit într-un mediu umed. Ce alegere este potrivită?",a:["Oțel inoxidabil","Fier neprotejat","Sodiu pur","Fontă obișnuită"],correct:0,explain:"Oțelul inoxidabil este ales frecvent pentru rezistența sa la coroziune."},
+  {cat:"MISIUNE SPECIALĂ",q:"Un inginer are nevoie de un material cu memorie de formă. Ce va alege?",a:["Nitinol","Alamă","Fontă","Bronz"],correct:0,explain:"Nitinolul poate reveni la o formă prestabilită în anumite condiții."},
+  {cat:"LABORATOR",q:"Care este rolul carbonului în oțel?",a:["Influențează duritatea și rezistența materialului","Îl transformă în aluminiu","Îl face transparent","Elimină complet coroziunea"],correct:0,explain:"Conținutul de carbon influențează proprietățile mecanice ale oțelului."},
+  {cat:"PROVOCARE",q:"De ce este bronzul potrivit pentru unele sculpturi și monumente?",a:["Are rezistență bună la coroziune și poate fi turnat","Este un gaz","Se dizolvă instantaneu în apă","Este mai ușor decât aerul"],correct:0,explain:"Bronzul poate fi turnat în forme complexe și rezistă relativ bine în timp."},
+  {cat:"MISIUNEA FINALĂ",q:"Ai nevoie de un material pentru o piesă de avion: ușor și rezistent. Ce alegi?",a:["Duraluminiu","Plumb pur","Fontă obișnuită","Sare"],correct:0,explain:"Duraluminiul este utilizat în aplicații unde greutatea redusă contează."},
+  {cat:"ULTIMA PROVOCARE",q:"Care este principalul motiv pentru care oamenii creează aliaje?",a:["Pentru a obține proprietăți adaptate unei utilizări","Pentru a elimina toate elementele","Pentru a obține doar culori diferite","Pentru a transforma toate metalele în lichide"],correct:0,explain:"Aliajele permit obținerea unor combinații de proprietăți utile."}
 ];
 
-const TOTAL = QUESTIONS.length;
-const ROUND_SECONDS = 12;
-const SPECIAL_POSITIONS = [5, 10, 15, 20, 25, 29];
+// Pătratele speciale: scări și șerpi.
+const SPECIAL = {
+  4:  {to:7,type:"ladder",label:"SCARĂ"},
+  8:  {to:12,type:"ladder",label:"SCARĂ"},
+  13: {to:10,type:"snake",label:"ȘARPE"},
+  17: {to:22,type:"ladder",label:"SCARĂ"},
+  21: {to:16,type:"snake",label:"ȘARPE"},
+  25: {to:29,type:"ladder",label:"SCARĂ"},
+  28: {to:24,type:"snake",label:"ȘARPE"}
+};
 
 const rooms = new Map();
-
-const generateCode = () => crypto.randomBytes(3).toString("hex").toUpperCase();
-
-function stopTimer(room) {
-  if (room.timer) clearInterval(room.timer);
-  if (room.advanceTimeout) clearTimeout(room.advanceTimeout);
-  room.timer = null;
-  room.advanceTimeout = null;
-}
+const makeCode = () => crypto.randomBytes(3).toString("hex").toUpperCase();
 
 function publicState(room) {
   return {
-    code: room.code,
-    status: room.status,
-    round: room.round,
-    total: TOTAL,
-    timeLeft: room.timeLeft,
-    question: room.status === "playing" ? QUESTIONS[room.round] : null,
-    players: [...room.players.values()].map(p => ({
-      id: p.id,
-      name: p.name,
-      position: p.position,
-      score: p.score,
-      answered: p.answered,
-      answer: p.answer,
-      correct: p.correct,
-      connected: p.connected
+    code:room.code,
+    status:room.status,
+    round:room.round,
+    total:QUESTIONS.length,
+    question:room.status==="playing" ? QUESTIONS[room.round] : null,
+    timeLeft:room.timeLeft,
+    special:SPECIAL,
+    players:[...room.players.values()].map(p=>({
+      id:p.id,name:p.name,position:p.position,score:p.score,
+      answered:p.answered,answer:p.answer,correct:p.correct,
+      connected:p.connected,lastMove:p.lastMove
     }))
   };
 }
 
 function broadcast(room) {
-  io.to(room.code).emit("state", publicState(room));
+  io.to(room.code).emit("state",publicState(room));
 }
 
-function finishGame(room) {
+function stopTimer(room) {
+  if(room.timer) clearInterval(room.timer);
+  room.timer=null;
+}
+
+function finish(room) {
   stopTimer(room);
-  room.status = "finished";
-  room.timeLeft = 0;
+  room.status="finished";
   broadcast(room);
 }
 
-function advanceRound(room) {
-  if (room.status !== "playing") return;
+function advance(room) {
+  if(room.status!=="playing") return;
 
   stopTimer(room);
   room.round++;
 
-  if (room.round >= TOTAL) {
-    finishGame(room);
+  if(room.round>=QUESTIONS.length) {
+    finish(room);
     return;
   }
 
-  room.timeLeft = ROUND_SECONDS;
+  room.status="playing";
+  room.timeLeft=20;
 
-  for (const p of room.players.values()) {
-    p.answered = false;
-    p.answer = null;
-    p.correct = null;
+  for(const p of room.players.values()) {
+    p.answered=false;
+    p.answer=null;
+    p.correct=null;
+    p.lastMove="";
   }
 
-  startRoundTimer(room);
+  room.timer=setInterval(()=>{
+    room.timeLeft--;
+    if(room.timeLeft<=0) advance(room);
+    else broadcast(room);
+  },1000);
+
   broadcast(room);
 }
 
-function startRoundTimer(room) {
-  stopTimer(room);
+io.on("connection",socket=>{
 
-  room.timer = setInterval(() => {
-    if (room.status !== "playing") {
-      stopTimer(room);
-      return;
-    }
+  socket.on("createRoom",()=>{
+    let c;
+    do { c=makeCode(); } while(rooms.has(c));
 
-    room.timeLeft--;
-
-    if (room.timeLeft <= 0) {
-      advanceRound(room);
-    } else {
-      broadcast(room);
-    }
-  }, 1000);
-}
-
-io.on("connection", socket => {
-
-  socket.on("createRoom", () => {
-    let code;
-    do {
-      code = generateCode();
-    } while (rooms.has(code));
-
-    const room = {
-      code,
-      host: socket.id,
-      players: new Map(),
-      status: "lobby",
-      round: -1,
-      timeLeft: ROUND_SECONDS,
-      timer: null,
-      advanceTimeout: null
+    const room={
+      code:c,host:socket.id,players:new Map(),
+      status:"lobby",round:-1,timeLeft:20,timer:null,
+      advancing:false
     };
 
-    rooms.set(code, room);
-    socket.join(code);
-    socket.data.room = code;
-    socket.data.role = "host";
-
-    socket.emit("created", { code });
+    rooms.set(c,room);
+    socket.join(c);
+    socket.data.room=c;
+    socket.data.role="host";
+    socket.emit("created",{code:c});
     broadcast(room);
   });
 
-  socket.on("joinRoom", ({ code, name } = {}) => {
-    const room = rooms.get(String(code || "").toUpperCase());
+  socket.on("joinRoom",({code,name}={})=>{
+    const room=rooms.get(String(code||"").toUpperCase());
 
-    if (!room) {
-      socket.emit("errorMessage", "Codul camerei nu a fost găsit.");
-      return;
-    }
+    if(!room) return socket.emit("errorMessage","Codul jocului nu a fost găsit.");
+    if(room.status!=="lobby") return socket.emit("errorMessage","Jocul a început deja.");
+    if(room.players.size>=50) return socket.emit("errorMessage","Camera este plină.");
 
-    if (room.status !== "lobby") {
-      socket.emit("errorMessage", "Jocul a început deja.");
-      return;
-    }
-
-    if (room.players.size >= 50) {
-      socket.emit("errorMessage", "Camera este plină.");
-      return;
-    }
-
-    const playerName = String(name || "").trim().slice(0, 20);
-
-    if (!playerName) {
-      socket.emit("errorMessage", "Introdu numele tău.");
-      return;
-    }
-
-    const player = {
-      id: socket.id,
-      name: playerName,
-      position: 1,
-      score: 0,
-      answered: false,
-      answer: null,
-      correct: null,
-      connected: true
+    const player={
+      id:socket.id,
+      name:String(name||"Jucător").trim().slice(0,20),
+      position:1,score:0,answered:false,
+      answer:null,correct:null,connected:true,lastMove:""
     };
 
-    room.players.set(socket.id, player);
-
+    room.players.set(socket.id,player);
     socket.join(room.code);
-    socket.data.room = room.code;
-    socket.data.role = "player";
+    socket.data.room=room.code;
+    socket.data.role="player";
 
-    socket.emit("joined", { code: room.code });
+    socket.emit("joined",{code:room.code});
     broadcast(room);
   });
 
-  socket.on("startGame", () => {
-    const room = rooms.get(socket.data.room);
-
-    if (!room || room.host !== socket.id || room.status !== "lobby") {
-      return;
+  socket.on("startGame",()=>{
+    const room=rooms.get(socket.data.room);
+    if(!room || room.host!==socket.id || room.status!=="lobby") return;
+    if(!room.players.size) {
+      return socket.emit("errorMessage","Așteaptă să intre cel puțin un participant.");
     }
 
-    if (room.players.size === 0) {
-      socket.emit("errorMessage", "Așteaptă să intre cel puțin un participant.");
-      return;
-    }
+    room.round=0;
+    room.status="playing";
+    room.timeLeft=20;
 
-    room.round = 0;
-    room.status = "playing";
-    room.timeLeft = ROUND_SECONDS;
+    room.timer=setInterval(()=>{
+      room.timeLeft--;
+      if(room.timeLeft<=0) advance(room);
+      else broadcast(room);
+    },1000);
 
-    startRoundTimer(room);
     broadcast(room);
   });
 
-  socket.on("answer", ({ choice } = {}) => {
-    const room = rooms.get(socket.data.room);
+  socket.on("answer",({choice}={})=>{
+    const room=rooms.get(socket.data.room);
+    if(!room || room.status!=="playing" || room.advancing) return;
 
-    if (!room || room.status !== "playing") return;
+    const p=room.players.get(socket.id);
+    if(!p || !p.connected || p.answered) return;
 
-    const player = room.players.get(socket.id);
+    const q=QUESTIONS[room.round];
+    const selected=Number(choice);
 
-    if (!player || player.answered) return;
+    if(!Number.isInteger(selected) || selected<0 || selected>=q.a.length) return;
 
-    const question = QUESTIONS[room.round];
-    const selected = Number(choice);
+    p.answered=true;
+    p.answer=selected;
+    p.correct=selected===q.correct;
 
-    if (
-      !Number.isInteger(selected) ||
-      selected < 0 ||
-      selected >= question.a.length
-    ) return;
+    if(p.correct) {
+      p.score+=100;
+      p.position=Math.min(30,p.position+1);
 
-    player.answered = true;
-    player.answer = selected;
-    player.correct = selected === question.correct;
+      const special=SPECIAL[p.position];
 
-    if (player.correct) {
-      player.score += question.special ? 200 : 100;
-
-      const movement = question.special
-        ? (question.bonus || 2)
-        : 1;
-
-      player.position = Math.min(30, player.position + movement);
+      if(special) {
+        const from=p.position;
+        p.position=special.to;
+        p.lastMove=special.type==="ladder"
+          ? `🪜 Scară: ${from} → ${special.to}`
+          : `🐍 Șarpe: ${from} → ${special.to}`;
+      } else {
+        p.lastMove="Ai avansat o poziție!";
+      }
+    } else {
+      p.lastMove="Nu ai avansat de această dată.";
     }
 
     broadcast(room);
 
-    const allAnswered = [...room.players.values()].every(
-      p => p.answered || !p.connected
-    );
+    const active=[...room.players.values()].filter(x=>x.connected);
 
-    if (allAnswered && !room.advanceTimeout) {
-      if (room.timer) clearInterval(room.timer);
-      room.timer = null;
+    if(active.length && active.every(x=>x.answered)) {
+      room.advancing=true;
+      stopTimer(room);
 
-      room.advanceTimeout = setTimeout(() => {
-        advanceRound(room);
-      }, 1800);
+      setTimeout(()=>{
+        room.advancing=false;
+
+        if([...room.players.values()].some(p=>p.position>=30)) {
+          finish(room);
+        } else {
+          advance(room);
+        }
+      },3000);
     }
   });
 
-  socket.on("disconnect", () => {
-    const room = rooms.get(socket.data.room);
+  socket.on("disconnect",()=>{
+    const room=rooms.get(socket.data.room);
+    if(!room) return;
 
-    if (!room) return;
-
-    if (room.host === socket.id) {
+    if(room.host===socket.id) {
       stopTimer(room);
       rooms.delete(room.code);
       io.to(room.code).emit("roomClosed");
-      return;
-    }
-
-    const player = room.players.get(socket.id);
-
-    if (player) {
-      player.connected = false;
-      broadcast(room);
-
-      if (room.status === "playing") {
-        const allAnswered = [...room.players.values()].every(
-          p => p.answered || !p.connected
-        );
-
-        if (allAnswered && !room.advanceTimeout) {
-          if (room.timer) clearInterval(room.timer);
-          room.timer = null;
-
-          room.advanceTimeout = setTimeout(() => {
-            advanceRound(room);
-          }, 1800);
-        }
+    } else {
+      const p=room.players.get(socket.id);
+      if(p) {
+        p.connected=false;
+        broadcast(room);
       }
     }
   });
-
 });
 
-app.get("/health", (req, res) => {
-  res.json({ ok: true });
-});
+app.get("/health",(_,res)=>res.json({ok:true}));
 
-server.listen(PORT, () => {
-  console.log("The Alloy Quest running on port " + PORT);
-});
+server.listen(PORT,()=>console.log(`The Alloy Quest running on ${PORT}`));
