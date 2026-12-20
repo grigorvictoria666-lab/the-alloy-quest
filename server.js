@@ -1,8 +1,8 @@
+
 const express = require("express");
 const http = require("http");
-const path = require("path");
 const { Server } = require("socket.io");
-const crypto = require("crypto");
+const path = require("path");
 
 const app = express();
 const server = http.createServer(app);
@@ -10,206 +10,42 @@ const io = new Server(server);
 
 const PORT = process.env.PORT || 3000;
 
-app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "index.html"));
-});
-
 app.use(express.static(path.join(__dirname, "public")));
-app.use(express.static(__dirname));
-
-const ROUND_TIME = 18;
-const TOTAL_ROUNDS = 15;
-const MAX_PLAYERS = 50;
 
 const QUESTIONS = [
-  {
-    cat: "IDENTIFICĂ ALIAJUL",
-    difficulty: "NORMAL",
-    q: "Din ce elemente este formată alama?",
-    a: ["Cupru și zinc", "Cupru și staniu", "Fier și carbon", "Aluminiu și magneziu"],
-    correct: 0,
-    explain: "Alama este un aliaj pe bază de cupru și zinc."
-  },
-  {
-    cat: "IDENTIFICĂ ALIAJUL",
-    difficulty: "NORMAL",
-    q: "Ce aliaj este format în principal din cupru și staniu?",
-    a: ["Alamă", "Bronz", "Oțel", "Duraluminiu"],
-    correct: 1,
-    explain: "Bronzul tradițional este format din cupru și staniu."
-  },
-  {
-    cat: "LABORATOR ATOMIC",
-    difficulty: "NORMAL",
-    q: "Unde se află atomii într-o soluție solidă interstițială?",
-    a: [
-      "În spațiile dintre atomii rețelei",
-      "Doar la suprafață",
-      "În locul tuturor atomilor de fier",
-      "În afara cristalului"
-    ],
-    correct: 0,
-    explain: "Atomii mici pot ocupa spațiile dintre atomii rețelei metalice."
-  },
-  {
-    cat: "PROPRIETĂȚI",
-    difficulty: "NORMAL",
-    q: "Ce element contribuie la rezistența la coroziune a oțelului inoxidabil?",
-    a: ["Sodiu", "Crom", "Plumb", "Calciu"],
-    correct: 1,
-    explain: "Cromul formează un strat protector la suprafață."
-  },
-  {
-    cat: "PROVOCARE",
-    difficulty: "HARD",
-    q: "De ce este carbonul adăugat în fier pentru obținerea oțelului?",
-    a: [
-      "Pentru a-l transforma în aluminiu",
-      "Pentru a modifica duritatea și rezistența",
-      "Pentru a-l face transparent",
-      "Pentru a reduce masa la zero"
-    ],
-    correct: 1,
-    explain: "Carbonul modifică proprietățile mecanice ale fierului."
-  },
-  {
-    cat: "APLICAȚII",
-    difficulty: "NORMAL",
-    q: "Ce aliaj este cunoscut pentru memoria formei?",
-    a: ["Fontă", "Nitinol", "Alamă", "Bronz"],
-    correct: 1,
-    explain: "Nitinolul este un aliaj de nichel și titan."
-  },
-  {
-    cat: "LABORATOR ATOMIC",
-    difficulty: "HARD",
-    q: "Care este diferența principală dintre o soluție solidă de substituție și una interstițială?",
-    a: [
-      "În prima atomii înlocuiesc alți atomi, iar în a doua ocupă spațiile libere",
-      "Prima conține numai gaze",
-      "A doua nu are structură cristalină",
-      "Nu există nicio diferență"
-    ],
-    correct: 0,
-    explain: "În substituție atomii înlocuiesc atomi din rețea; în interstițială ocupă spațiile dintre ei."
-  },
-  {
-    cat: "PROPRIETĂȚI",
-    difficulty: "NORMAL",
-    q: "Ce înseamnă ductilitatea unui material?",
-    a: [
-      "Capacitatea de a se deforma înainte de rupere",
-      "Capacitatea de a pluti",
-      "Culoarea metalului",
-      "Temperatura de fierbere"
-    ],
-    correct: 0,
-    explain: "Ductilitatea descrie capacitatea de deformare plastică înainte de rupere."
-  },
-  {
-    cat: "MISIUNE SPECIALĂ",
-    difficulty: "HARD",
-    q: "De ce este duraluminiul util în industria aerospațială?",
-    a: [
-      "Este foarte dens",
-      "Are un raport bun între rezistență și greutate",
-      "Este un izolator perfect",
-      "Este mai greu decât plumbul"
-    ],
-    correct: 1,
-    explain: "Duraluminiul combină masa relativ redusă cu o rezistență mecanică bună."
-  },
-  {
-    cat: "ADEVĂRAT SAU FALS",
-    difficulty: "NORMAL",
-    q: "Toate aliajele conțin exclusiv metale.",
-    a: ["Adevărat", "Fals"],
-    correct: 1,
-    explain: "Unele aliaje conțin nemetale, precum carbonul din oțel."
-  },
-  {
-    cat: "PROVOCARE",
-    difficulty: "HARD",
-    q: "Care este un motiv pentru care reciclarea unor aliaje complexe poate fi dificilă?",
-    a: [
-      "Nu pot fi încălzite",
-      "Separarea elementelor componente poate fi complicată",
-      "Sunt întotdeauna radioactive",
-      "Nu conțin atomi"
-    ],
-    correct: 1,
-    explain: "Separarea componentelor poate necesita procese tehnice complexe."
-  },
-  {
-    cat: "APLICAȚII",
-    difficulty: "NORMAL",
-    q: "Ce aliaj este utilizat frecvent la fabricarea tacâmurilor rezistente la coroziune?",
-    a: ["Oțel inoxidabil", "Plumb pur", "Sodiu", "Fontă brută"],
-    correct: 0,
-    explain: "Oțelul inoxidabil este rezistent la coroziune și ușor de întreținut."
-  },
-  {
-    cat: "MISIUNE SPECIALĂ",
-    difficulty: "HARD",
-    q: "Ce proprietate face bronzul potrivit pentru realizarea unor sculpturi?",
-    a: [
-      "Se evaporă la temperatura camerei",
-      "Poate fi turnat și are rezistență bună la coroziune",
-      "Este un gaz",
-      "Nu poate fi prelucrat"
-    ],
-    correct: 1,
-    explain: "Bronzul este potrivit pentru turnare și rezistă bine în timp."
-  },
-  {
-    cat: "LABORATOR ATOMIC",
-    difficulty: "HARD",
-    q: "Ce se poate întâmpla cu proprietățile unui metal atunci când îi modificăm compoziția prin aliere?",
-    a: [
-      "Rămân întotdeauna identice",
-      "Se pot modifica duritatea, rezistența și rezistența la coroziune",
-      "Metalul dispare",
-      "Se transformă obligatoriu în gaz"
-    ],
-    correct: 1,
-    explain: "Compoziția influențează direct proprietățile fizice și mecanice."
-  },
-  {
-    cat: "FINAL BOSS",
-    difficulty: "BOSS",
-    q: "Trebuie să alegi un material pentru o piesă de avion: ușoară, dar rezistentă. Ce alegi?",
-    a: ["Fontă", "Duraluminiu", "Plumb pur", "Sare"],
-    correct: 1,
-    explain: "Duraluminiul este utilizat în aplicații aerospațiale datorită raportului rezistență/greutate."
-  }
+  { q: "Ce este un aliaj?", a: ["Un amestec de două sau mai multe elemente, dintre care cel puțin unul este metal", "Un metal pur", "Un tip de plastic", "Un compus format doar din nemetale"], correct: 0, explanation: "Aliajele sunt materiale obținute prin combinarea unui metal cu unul sau mai multe elemente." },
+  { q: "Care este principalul component al bronzului?", a: ["Fierul", "Cuprul", "Aluminiul", "Zincul"], correct: 1, explanation: "Bronzul este un aliaj pe bază de cupru, de obicei cu staniu." },
+  { q: "Din ce este format alama?", a: ["Cupru și zinc", "Fier și carbon", "Aluminiu și magneziu", "Aur și argint"], correct: 0, explanation: "Alama este aliajul dintre cupru și zinc." },
+  { q: "Ce element se adaugă fierului pentru a obține oțel?", a: ["Oxigen", "Carbon", "Heliu", "Clor"], correct: 1, explanation: "Oțelul este un aliaj al fierului cu carbon." },
+  { q: "Care dintre următoarele este un avantaj al aliajelor?", a: ["Sunt întotdeauna transparente", "Pot avea rezistență și duritate mai mari", "Nu pot fi prelucrate", "Se topesc întotdeauna la temperatura camerei"], correct: 1, explanation: "Combinarea elementelor poate îmbunătăți proprietățile metalului de bază." },
+  { q: "Ce aliaj este utilizat frecvent la fabricarea tacâmurilor rezistente la coroziune?", a: ["Oțel inoxidabil", "Bronz", "Fontă brută", "Amalgam"], correct: 0, explanation: "Oțelul inoxidabil conține crom, care contribuie la rezistența la coroziune." },
+  { q: "Ce metal se găsește în mod obișnuit în aliajele numite duraluminiu?", a: ["Aluminiu", "Plumb", "Mercur", "Staniu"], correct: 0, explanation: "Duraluminiul este un aliaj pe bază de aluminiu." },
+  { q: "De ce se adaugă crom în oțelul inoxidabil?", a: ["Pentru a-l face magnetic", "Pentru a-i crește rezistența la coroziune", "Pentru a-l transforma în plastic", "Pentru a-i reduce densitatea la zero"], correct: 1, explanation: "Cromul formează un strat protector la suprafața oțelului." },
+  { q: "Care aliaj este cunoscut pentru utilizarea sa în clopote și instrumente muzicale?", a: ["Bronzul", "Alama de aluminiu", "Oțelul carbon", "Duraluminiul"], correct: 0, explanation: "Bronzul are proprietăți acustice potrivite pentru clopote." },
+  { q: "Ce proprietate poate fi îmbunătățită prin aliere?", a: ["Rezistența mecanică", "Culoarea tuturor materialelor în transparent", "Absența masei", "Transformarea în gaz la orice temperatură"], correct: 0, explanation: "Alierea poate modifica duritatea, rezistența, ductilitatea și alte proprietăți." },
+  { q: "ÎNTREBARE SPECIALĂ: De ce oțelul inoxidabil rezistă la ruginire?", a: ["Conține crom, care formează o peliculă protectoare", "Nu conține deloc fier", "Este acoperit întotdeauna cu plastic", "Nu intră niciodată în contact cu aerul"], correct: 0, special: true, explanation: "Cromul formează un strat foarte subțire de oxid protector, care limitează coroziunea." },
+  { q: "Ce aliaj este folosit în mod tradițional la monede?", a: ["Cupronichel", "Zahăr și sare", "Lemn și fier", "Sticlă și cupru"], correct: 0, explanation: "Cupronichelul este folosit la unele monede datorită rezistenței și aspectului său." },
+  { q: "Care este rolul carbonului în oțel?", a: ["Influențează duritatea și rezistența", "Îl face lichid la temperatura camerei", "Îl transformă în cupru", "Elimină complet coroziunea"], correct: 0, explanation: "Conținutul de carbon influențează proprietățile mecanice ale oțelului." },
+  { q: "ÎNTREBARE SPECIALĂ: Ce se poate întâmpla dacă un aliaj conține prea mult carbon?", a: ["Poate deveni mai dur, dar și mai fragil", "Devine întotdeauna elastic ca un cauciuc", "Nu mai conține fier", "Se transformă în aluminiu"], correct: 0, special: true, explanation: "Creșterea conținutului de carbon poate spori duritatea, dar poate reduce ductilitatea." },
+  { q: "De ce sunt utilizate aliajele de aluminiu în industria aeronautică?", a: ["Au o densitate relativ mică și pot avea rezistență bună", "Sunt mai grele decât plumbul", "Sunt întotdeauna magnetice", "Nu pot fi deformate"], correct: 0, explanation: "Aliajele de aluminiu oferă un raport bun între masă și rezistență." }
 ];
 
-// Scări, capcane și portaluri.
-// Prima valoare este poziția de intrare, a doua este destinația.
-
 const SPECIAL_TILES = {
-  4:  { to: 9,  type: "ladder", name: "ALLOY BOOST" },
-  8:  { to: 17, type: "portal", name: "ENERGY PORTAL" },
-  12: { to: 19, type: "ladder", name: "METAL ASCENT" },
-  15: { to: 7,  type: "trap", name: "MELTDOWN" },
-  21: { to: 27, type: "portal", name: "SUPER ALLOY" },
-  25: { to: 16, type: "trap", name: "CORROSION" },
-  28: { to: 30, type: "ladder", name: "FINAL BOOST" }
+  5: { type: "boost", target: 9, label: "BOOST" },
+  10: { type: "trap", target: 7, label: "SLIDE" },
+  14: { type: "boost", target: 19, label: "BOOST" },
+  20: { type: "trap", target: 16, label: "SLIDE" },
+  24: { type: "boost", target: 29, label: "BOOST" }
 };
 
 const rooms = new Map();
 
-function generateCode() {
-  return crypto.randomBytes(3).toString("hex").toUpperCase();
-}
-
-function cleanQuestion(q) {
-  return {
-    cat: q.cat,
-    difficulty: q.difficulty,
-    q: q.q,
-    a: q.a
-  };
+function makeCode() {
+  let code;
+  do {
+    code = Math.random().toString(36).substring(2, 6).toUpperCase();
+  } while (rooms.has(code));
+  return code;
 }
 
 function publicState(room) {
@@ -217,23 +53,23 @@ function publicState(room) {
     code: room.code,
     status: room.status,
     round: room.round,
-    total: TOTAL_ROUNDS,
+    total: QUESTIONS.length,
     timeLeft: room.timeLeft,
-    question: room.status === "playing"
-      ? cleanQuestion(QUESTIONS[room.round])
-      : null,
-    specialTiles: SPECIAL_TILES,
+    question: room.status === "playing" ? {
+      q: QUESTIONS[room.round].q,
+      a: QUESTIONS[room.round].a,
+      special: !!QUESTIONS[room.round].special
+    } : null,
     players: [...room.players.values()].map(p => ({
       id: p.id,
       name: p.name,
       position: p.position,
       score: p.score,
       answered: p.answered,
-      answer: p.answer,
-      correct: p.correct,
-      connected: p.connected,
-      lastMove: p.lastMove
-    }))
+      lastAnswer: p.lastAnswer,
+      lastCorrect: p.lastCorrect
+    })),
+    specialTiles: SPECIAL_TILES
   };
 }
 
@@ -242,247 +78,241 @@ function broadcast(room) {
 }
 
 function stopTimer(room) {
-  if (room.timer) clearInterval(room.timer);
-  if (room.transitionTimer) clearTimeout(room.transitionTimer);
-  room.timer = null;
-  room.transitionTimer = null;
+  if (room.timer) {
+    clearInterval(room.timer);
+    room.timer = null;
+  }
 }
 
 function finishGame(room) {
   stopTimer(room);
   room.status = "finished";
   broadcast(room);
+  io.to(room.code).emit("finished", publicState(room));
 }
 
 function advanceRound(room) {
-  if (room.status !== "playing") return;
+  if (!room || room.status !== "playing") return;
 
-  stopTimer(room);
-  room.round++;
-
-  if (room.round >= TOTAL_ROUNDS) {
+  if (room.round + 1 >= QUESTIONS.length ||
+      [...room.players.values()].some(p => p.position >= 30)) {
     finishGame(room);
     return;
   }
 
-  room.timeLeft = ROUND_TIME;
+  room.round++;
+  room.timeLeft = 20;
 
-  for (const p of room.players.values()) {
-    p.answered = false;
-    p.answer = null;
-    p.correct = null;
-    p.lastMove = null;
+  for (const player of room.players.values()) {
+    player.answered = false;
+    player.lastAnswer = null;
+    player.lastCorrect = null;
   }
 
+  startTimer(room);
   broadcast(room);
+}
+
+function startTimer(room) {
+  stopTimer(room);
 
   room.timer = setInterval(() => {
-    if (room.status !== "playing") return;
+    if (room.status !== "playing") {
+      stopTimer(room);
+      return;
+    }
 
     room.timeLeft--;
 
     if (room.timeLeft <= 0) {
-      advanceRound(room);
+      stopTimer(room);
+      for (const player of room.players.values()) {
+        if (!player.answered) {
+          player.answered = true;
+          player.lastAnswer = "Timp expirat";
+          player.lastCorrect = false;
+        }
+      }
+      broadcast(room);
+      setTimeout(() => advanceRound(room), 1800);
     } else {
       broadcast(room);
     }
   }, 1000);
 }
 
-function scheduleAdvance(room) {
-  if (room.transitionTimer || room.status !== "playing") return;
-
-  stopTimer(room);
-
-  room.transitionTimer = setTimeout(() => {
-    room.transitionTimer = null;
-    advanceRound(room);
-  }, 2500);
-}
-
-function applyMovement(player, amount) {
-  const oldPosition = player.position;
-  player.position = Math.min(30, Math.max(1, player.position + amount));
-
-  const tile = SPECIAL_TILES[player.position];
-
-  if (tile) {
-    player.position = tile.to;
-    player.lastMove = {
-      from: oldPosition,
-      landing: oldPosition + amount,
-      to: tile.to,
-      type: tile.type,
-      name: tile.name
-    };
-  } else {
-    player.lastMove = {
-      from: oldPosition,
-      landing: player.position,
-      to: player.position,
-      type: "normal",
-      name: "ADVANCE"
-    };
-  }
-}
-
 io.on("connection", socket => {
-
-  socket.on("createRoom", () => {
-    let c;
-    do {
-      c = generateCode();
-    } while (rooms.has(c));
-
+  socket.on("createGame", (name, callback) => {
+    const code = makeCode();
     const room = {
-      code: c,
-      host: socket.id,
-      players: new Map(),
+      code,
+      hostId: socket.id,
       status: "lobby",
-      round: -1,
-      timeLeft: ROUND_TIME,
+      round: 0,
+      timeLeft: 20,
+      players: new Map(),
       timer: null,
-      transitionTimer: null
+      advanceTimeout: null
     };
 
-    rooms.set(c, room);
-    socket.join(c);
-    socket.data.room = c;
+    rooms.set(code, room);
+    socket.join(code);
+    socket.data.roomCode = code;
     socket.data.role = "host";
 
-    socket.emit("created", { code: c });
+    if (typeof callback === "function") callback({ ok: true, code });
+    socket.emit("created", { code });
     broadcast(room);
   });
 
-  socket.on("joinRoom", ({ code, name } = {}) => {
-    const room = rooms.get(String(code || "").toUpperCase());
+  socket.on("joinGame", ({ code, name }, callback) => {
+    code = String(code || "").trim().toUpperCase();
+    name = String(name || "").trim().slice(0, 18);
+
+    const room = rooms.get(code);
 
     if (!room) {
-      return socket.emit("errorMessage", "Codul camerei nu a fost găsit.");
+      if (typeof callback === "function") callback({ ok: false, message: "Room not found." });
+      return;
     }
-
     if (room.status !== "lobby") {
-      return socket.emit("errorMessage", "Jocul a început deja.");
+      if (typeof callback === "function") callback({ ok: false, message: "The game has already started." });
+      return;
     }
-
-    if (room.players.size >= MAX_PLAYERS) {
-      return socket.emit("errorMessage", "Camera este plină.");
-    }
-
-    const cleanName = String(name || "").trim().slice(0, 20);
-
-    if (!cleanName) {
-      return socket.emit("errorMessage", "Introdu numele tău.");
+    if (!name) {
+      if (typeof callback === "function") callback({ ok: false, message: "Enter your name." });
+      return;
     }
 
     const player = {
       id: socket.id,
-      name: cleanName,
-      position: 1,
+      name,
+      position: 0,
       score: 0,
       answered: false,
-      answer: null,
-      correct: null,
-      connected: true,
-      lastMove: null
+      lastAnswer: null,
+      lastCorrect: null
     };
 
     room.players.set(socket.id, player);
-
-    socket.join(room.code);
-    socket.data.room = room.code;
+    socket.join(code);
+    socket.data.roomCode = code;
     socket.data.role = "player";
 
-    socket.emit("joined", { code: room.code });
+    if (typeof callback === "function") callback({ ok: true, code, name });
+    socket.emit("joined", { code, name });
     broadcast(room);
   });
 
-  socket.on("startGame", () => {
-    const room = rooms.get(socket.data.room);
+  socket.on("startGame", (data, callback) => {
+    if (typeof data === "function") {
+      callback = data;
+    }
 
-    if (!room || room.host !== socket.id || room.status !== "lobby") return;
+    const code = socket.data.roomCode;
+    const room = rooms.get(code);
 
-    if (!room.players.size) {
-      return socket.emit("errorMessage", "Așteaptă să intre participanții.");
+    if (!room || room.hostId !== socket.id) {
+      if (typeof callback === "function") callback({ ok: false, message: "Only the host can start the game." });
+      return;
+    }
+    if (room.status !== "lobby") {
+      if (typeof callback === "function") callback({ ok: false, message: "The game has already started." });
+      return;
+    }
+    if (room.players.size === 0) {
+      if (typeof callback === "function") callback({ ok: false, message: "Wait for at least one participant." });
+      return;
     }
 
     room.status = "playing";
     room.round = 0;
-    room.timeLeft = ROUND_TIME;
+    room.timeLeft = 20;
 
+    for (const player of room.players.values()) {
+      player.position = 0;
+      player.score = 0;
+      player.answered = false;
+      player.lastAnswer = null;
+      player.lastCorrect = null;
+    }
+
+    if (typeof callback === "function") callback({ ok: true });
+    startTimer(room);
     broadcast(room);
-
-    room.timer = setInterval(() => {
-      if (room.status !== "playing") return;
-
-      room.timeLeft--;
-
-      if (room.timeLeft <= 0) {
-        advanceRound(room);
-      } else {
-        broadcast(room);
-      }
-    }, 1000);
   });
 
-  socket.on("answer", ({ choice } = {}) => {
-    const room = rooms.get(socket.data.room);
-
+  socket.on("answer", ({ answer }) => {
+    const room = rooms.get(socket.data.roomCode);
     if (!room || room.status !== "playing") return;
 
     const player = room.players.get(socket.id);
-
     if (!player || player.answered) return;
 
     const question = QUESTIONS[room.round];
-    const selected = Number(choice);
-
-    if (!Number.isInteger(selected) || selected < 0 || selected >= question.a.length) return;
+    const selected = Number(answer);
+    const correct = selected === question.correct;
 
     player.answered = true;
-    player.answer = selected;
-    player.correct = selected === question.correct;
+    player.lastAnswer = Number.isInteger(selected) && question.a[selected] ? question.a[selected] : "Fără răspuns";
+    player.lastCorrect = correct;
 
-    if (player.correct) {
-      const movement = question.difficulty === "BOSS" ? 4 :
-        question.difficulty === "HARD" ? 3 : 2;
+    if (correct) {
+      player.score += 100;
 
-      player.score += question.difficulty === "BOSS" ? 300 :
-        question.difficulty === "HARD" ? 200 : 100;
+      // Întrebările speciale oferă un avans mai mare.
+      const movement = question.special ? 3 : (room.round % 3 === 0 ? 2 : 1);
+      player.position = Math.min(30, player.position + movement);
 
-      applyMovement(player, movement);
+      // Scări și capcane de pe tablă.
+      const tile = SPECIAL_TILES[player.position];
+      if (tile) {
+        player.position = tile.target;
+      }
     }
 
     broadcast(room);
 
-    if ([...room.players.values()].every(p => p.answered || !p.connected)) {
-      scheduleAdvance(room);
+    const allAnswered = [...room.players.values()].every(p => p.answered);
+    if (allAnswered) {
+      stopTimer(room);
+      if (room.advanceTimeout) clearTimeout(room.advanceTimeout);
+      room.advanceTimeout = setTimeout(() => advanceRound(room), 1800);
     }
+  });
+
+  socket.on("nextRound", () => {
+    const room = rooms.get(socket.data.roomCode);
+    if (!room || room.hostId !== socket.id || room.status !== "playing") return;
+
+    stopTimer(room);
+    if (room.advanceTimeout) clearTimeout(room.advanceTimeout);
+    advanceRound(room);
   });
 
   socket.on("disconnect", () => {
-    const room = rooms.get(socket.data.room);
-
+    const code = socket.data.roomCode;
+    const room = rooms.get(code);
     if (!room) return;
 
-    if (room.host === socket.id) {
+    if (room.hostId === socket.id) {
       stopTimer(room);
-      rooms.delete(room.code);
-      io.to(room.code).emit("roomClosed");
+      if (room.advanceTimeout) clearTimeout(room.advanceTimeout);
+      io.to(code).emit("roomClosed");
+      rooms.delete(code);
       return;
     }
 
-    const player = room.players.get(socket.id);
+    room.players.delete(socket.id);
+    broadcast(room);
 
-    if (player) {
-      player.connected = false;
-      broadcast(room);
+    if (room.status === "playing" && room.players.size > 0 &&
+        [...room.players.values()].every(p => p.answered)) {
+      stopTimer(room);
+      if (room.advanceTimeout) clearTimeout(room.advanceTimeout);
+      room.advanceTimeout = setTimeout(() => advanceRound(room), 1500);
     }
   });
-});
-
-app.get("/health", (req, res) => {
-  res.json({ ok: true });
 });
 
 server.listen(PORT, () => {
