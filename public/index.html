@@ -1,202 +1,129 @@
+
 <!DOCTYPE html>
-<html lang="ro">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>The Alloy Quest</title>
   <link rel="stylesheet" href="/style.css">
 </head>
-
 <body>
-<div class="background-glow"></div>
+  <div class="background-glow"></div>
 
-<main id="app">
+  <header class="topbar">
+    <div class="brand"><span class="brand-icon">◆</span> THE ALLOY QUEST</div>
+    <div class="top-label">A MATERIALS SCIENCE CHALLENGE</div>
+  </header>
 
-  <!-- HOME -->
-  <section id="home" class="panel hero">
-    <div class="eyebrow">MULTIPLAYER SCIENCE ADVENTURE</div>
-
-    <div class="logo-mark">⚗</div>
-
-    <h1>THE ALLOY <span>QUEST</span></h1>
-
-    <p class="muted">
-      Explorează lumea aliajelor. Rezolvă provocări.
-      Cucerește tabla de joc!
-    </p>
-
-    <div class="home-actions">
-      <button id="hostBtn" class="primary">
-        CREATE GAME
-      </button>
-
-      <div class="joinbox">
-        <input id="roomInput" placeholder="GAME CODE" maxlength="6">
-        <input id="nameInput" placeholder="Numele tău" maxlength="20">
-        <button id="joinBtn" class="secondary">
-          JOIN QUEST
-        </button>
-      </div>
-    </div>
-
-    <p id="homeError" class="error"></p>
-  </section>
-
-
-  <!-- HOST -->
-  <section id="host" class="hidden">
-
-    <header class="top">
-      <div>
-        <div class="eyebrow">HOST CONTROL CENTER</div>
-        <h1>THE ALLOY <span>QUEST</span></h1>
+  <main>
+    <section id="home" class="screen">
+      <div class="hero">
+        <div class="eyebrow">ENTER THE WORLD OF METALS</div>
+        <h1>THE ALLOY<br><span>QUEST</span></h1>
+        <p class="hero-copy">Answer. Advance. Conquer the board.</p>
       </div>
 
-      <div class="room-pill">
-        ROOM CODE
-        <b id="hostCode">------</b>
-      </div>
-    </header>
-
-    <div class="host-grid">
-
-      <section class="panel board-panel">
-
-        <div class="section-head">
-          <div>
-            <div class="eyebrow">THE GAME BOARD</div>
-            <h2 id="roundLabel">PREGĂTIT DE START</h2>
-          </div>
-
-          <div class="timer" id="timer">--</div>
+      <div class="entry-grid">
+        <div class="panel">
+          <div class="panel-number">01 / HOST</div>
+          <h2>Create a game</h2>
+          <p>Launch a quest and display the live board on the main screen.</p>
+          <input id="hostName" maxlength="18" placeholder="Host name">
+          <button id="hostBtn" class="primary">CREATE GAME <span>→</span></button>
         </div>
 
-        <div class="board-legend">
-          <span class="legend-item gold">↗ BOOST</span>
-          <span class="legend-item red">↘ TRAP</span>
-          <span class="legend-item blue">✦ PORTAL</span>
-        </div>
-
-        <div id="board" class="board"></div>
-
-        <div class="legend">
-          <span>★ START</span>
-          <span>🏁 FINISH</span>
-        </div>
-
-      </section>
-
-
-      <aside class="panel side">
-
-        <div class="section-head">
-          <div>
-            <div class="eyebrow">LIVE DASHBOARD</div>
-            <h2>PLAYERS <b id="playerCount">0</b></h2>
-          </div>
-        </div>
-
-        <div id="players" class="players"></div>
-
-        <div id="hostControls">
-          <button id="startBtn" class="primary wide" disabled>
-            START THE QUEST
-          </button>
-
-          <p class="muted small">
-            Participanții intră de pe telefoane folosind codul afișat.
-          </p>
-        </div>
-
-        <div id="hostQuestion" class="hidden"></div>
-
-        <div class="live-status">
-          Răspunsuri primite:
-          <strong id="answeredCount">0</strong>
-        </div>
-
-      </aside>
-
-    </div>
-  </section>
-
-
-  <!-- PLAYER -->
-  <section id="player" class="hidden">
-
-    <header class="top">
-      <div>
-        <div class="eyebrow">PLAYER MODE</div>
-        <h1>THE ALLOY <span>QUEST</span></h1>
-      </div>
-
-      <div class="room-pill">
-        ROOM
-        <b id="playerCode"></b>
-      </div>
-    </header>
-
-    <section class="panel player-panel">
-
-      <div class="player-stats">
-        <div>
-          <span class="muted small">YOUR POSITION</span>
-          <strong id="playerPosition">1 / 30</strong>
-        </div>
-
-        <div>
-          <span class="muted small">YOUR SCORE</span>
-          <strong id="playerScore">0 XP</strong>
+        <div class="panel">
+          <div class="panel-number">02 / PLAYER</div>
+          <h2>Join the quest</h2>
+          <p>Enter the room code shown on the projector.</p>
+          <input id="playerName" maxlength="18" placeholder="Your name">
+          <input id="roomCode" maxlength="4" placeholder="ROOM CODE" class="code-input">
+          <button id="joinBtn" class="secondary">JOIN GAME <span>→</span></button>
         </div>
       </div>
-
-      <div class="progress">
-        <div id="progressBar"></div>
-      </div>
-
-      <div id="waiting" class="center">
-        <div class="big-icon">⚗</div>
-        <div class="eyebrow">READY FOR THE QUEST?</div>
-        <h2>Ești în joc!</h2>
-        <p class="muted">
-          Așteaptă ca gazda să pornească partida.
-        </p>
-      </div>
-
-      <div id="questionArea"></div>
-
-      <div id="feedback" class="feedback"></div>
-
+      <div id="homeError" class="error"></div>
     </section>
-  </section>
 
+    <section id="host" class="screen hidden">
+      <div class="game-heading">
+        <div>
+          <div class="eyebrow">HOST CONTROL CENTER</div>
+          <h1>THE QUEST <span>BOARD</span></h1>
+        </div>
+        <div class="room-chip">ROOM <strong id="hostCode">----</strong></div>
+      </div>
 
-  <!-- FINISHED -->
-  <section id="finished" class="panel hero hidden">
+      <div class="host-layout">
+        <div class="board-panel panel">
+          <div class="board-top">
+            <div>
+              <div class="panel-number">LIVE GAME MAP</div>
+              <h2>Race to the finish</h2>
+            </div>
+            <div class="round-counter">ROUND <strong id="roundNumber">0/15</strong></div>
+          </div>
+          <div id="board" class="board"></div>
+          <div class="board-legend">
+            <span><i class="legend-dot boost-dot"></i> BOOST</span>
+            <span><i class="legend-dot trap-dot"></i> SLIDE</span>
+            <span><i class="legend-dot player-dot"></i> PLAYER</span>
+          </div>
+        </div>
 
-    <div class="eyebrow">MISSION ACCOMPLISHED</div>
+        <aside class="side-panel">
+          <div class="panel players-panel">
+            <div class="panel-number">PARTICIPANTS</div>
+            <div class="player-count"><strong id="playerCount">0</strong><span>players joined</span></div>
+            <div id="players" class="players"></div>
+          </div>
 
-    <div class="logo-mark">🏆</div>
+          <div class="panel host-controls">
+            <div class="panel-number">GAME CONTROL</div>
+            <div id="lobbyMessage">Waiting for participants to join...</div>
+            <button id="startBtn" class="primary wide" disabled>START THE QUEST →</button>
+            <div id="hostStatus" class="status-message"></div>
+            <div id="hostQuestion" class="host-question hidden"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
 
-    <h1>QUEST <span>COMPLETE</span></h1>
+    <section id="player" class="screen hidden">
+      <div class="player-header">
+        <div class="brand">THE ALLOY QUEST</div>
+        <div class="room-chip">ROOM <strong id="playerRoom">----</strong></div>
+      </div>
 
-    <h2>FINAL LEADERBOARD</h2>
+      <div class="player-card panel">
+        <div class="eyebrow">YOUR QUEST</div>
+        <h1 id="welcomeName">READY, EXPLORER?</h1>
+        <div id="waiting" class="waiting">
+          <div class="loader"></div>
+          <h2>Waiting for the host...</h2>
+          <p>Your challenge will appear here when the game begins.</p>
+        </div>
+        <div id="questionArea" class="hidden"></div>
+        <div id="feedback" class="feedback"></div>
+        <div class="player-progress">
+          <span>YOUR POSITION</span>
+          <strong id="myPosition">START</strong>
+        </div>
+      </div>
+    </section>
 
-    <div id="finalRanks" class="players"></div>
-
-    <p class="muted">
-      Felicitări tuturor inginerilor!
-    </p>
-
-  </section>
-
+    <section id="finished" class="screen hidden">
+      <div class="finish-card panel">
+        <div class="eyebrow">QUEST COMPLETED</div>
+        <h1>MISSION <span>ACCOMPLISHED</span></h1>
+        <p>The Alloy Quest has come to an end.</p>
+        <div id="finalResults" class="final-results"></div>
+      </div>
+    </section>
+  </main>
 
   <div id="toast" class="toast"></div>
 
-</main>
-
-<script src="/socket.io/socket.io.js"></script>
-<script src="/app.js"></script>
-
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js"></script>
 </body>
 </html>
