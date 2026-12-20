@@ -1,11 +1,12 @@
+
 {
   "name": "the-alloy-quest",
   "version": "1.0.0",
-  "private": true,
-  "description": "Live multiplayer classroom board game about alloys",
+  "description": "Multiplayer alloy knowledge board game",
   "main": "server.js",
-  "scripts": { "start": "node server.js" },
-  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js"
+  },
   "dependencies": {
     "express": "^4.21.2",
     "socket.io": "^4.8.1"
