@@ -1,8 +1,8 @@
 
 {
   "name": "the-alloy-quest",
-  "version": "1.0.0",
-  "description": "Multiplayer alloy knowledge board game",
+  "version": "2.0.0",
+  "description": "Multiplayer classroom alloy board game",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
