@@ -1,11 +1,8 @@
-
 const socket = io();
-
 const $ = id => document.getElementById(id);
 
 let role = null;
 let roomCode = null;
-let myId = null;
 let lastRound = -1;
 let answered = false;
 let latestState = null;
@@ -15,38 +12,21 @@ const hide = id => $(id).classList.add("hidden");
 
 function toast(message) {
   $("toast").textContent = message;
-  $("toast").style.display = "block";
-  setTimeout(() => {
-    $("toast").style.display = "none";
-  }, 2800);
+  $("toast").classList.add("visible");
+  setTimeout(() => $("toast").classList.remove("visible"), 2800);
 }
-
-function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  }[char]));
-}
-
-// CREARE CAMERĂ
 
 $("hostBtn").onclick = () => {
   role = "host";
-  socket.emit("createRoom", { hostName: "Gazdă" });
+  socket.emit("createRoom");
 };
-
-// CONECTARE PARTICIPANT
 
 $("joinBtn").onclick = () => {
   const code = $("roomInput").value.trim().toUpperCase();
   const name = $("nameInput").value.trim();
 
   if (!code || !name) {
-    $("homeError").textContent =
-      "Introdu codul jocului și numele.";
+    $("homeError").textContent = "Introdu codul jocului și numele.";
     return;
   }
 
@@ -54,32 +34,20 @@ $("joinBtn").onclick = () => {
   socket.emit("joinRoom", { code, name });
 };
 
-// CAMERA CREATĂ
-
 socket.on("created", ({ code }) => {
   roomCode = code;
-
   hide("home");
   show("host");
-
   $("hostCode").textContent = code;
-
-  renderBoard([]);
+  $("joinLink").textContent = location.origin;
 });
-
-// PARTICIPANT CONECTAT
 
 socket.on("joined", ({ code }) => {
   roomCode = code;
-  myId = socket.id;
-
   hide("home");
   show("player");
-
   $("playerCode").textContent = code;
 });
-
-// ERORI
 
 socket.on("errorMessage", message => {
   if (!$("home").classList.contains("hidden")) {
@@ -89,107 +57,121 @@ socket.on("errorMessage", message => {
   }
 });
 
-// PORNIRE JOC
+$("startBtn").onclick = () => socket.emit("startGame");
 
-$("startBtn").onclick = () => {
-  socket.emit("startGame");
-};
+function getTileInfo(position, specialTiles) {
+  return specialTiles[position] || null;
+}
 
-// TABLA DE JOC
-
-function renderBoard(players) {
+function renderBoard(players, specialTiles) {
   const board = $("board");
   board.innerHTML = "";
 
-  for (let n = 30; n >= 1; n--) {
-    const tile = document.createElement("div");
+  // 6 rânduri × 5 coloane, în zigzag.
+  for (let row = 5; row >= 0; row--) {
+    const positions = [];
 
-    tile.className = "tile" + (n === 30 ? " finish" : "");
+    for (let col = 0; col < 5; col++) {
+      const reverse = row % 2 === 1;
+      const number = row * 5 + (reverse ? 5 - col : col + 1);
+      positions.push(number);
+    }
 
-    const tilePlayers = players.filter(
-      player => player.position === n
-    );
+    positions.forEach(number => {
+      const tile = document.createElement("div");
+      const special = getTileInfo(number, specialTiles);
 
-    tile.innerHTML = `
-      <span class="tile-num">
-        ${n === 1 ? "★ START" : n === 30 ? "🏁 FINISH" : n}
-      </span>
-      <div class="tokens"></div>
-    `;
+      tile.className = "tile";
 
-    const tokens = tile.querySelector(".tokens");
+      if (number === 1) tile.classList.add("start");
+      if (number === 30) tile.classList.add("finish");
 
-    tilePlayers.forEach(player => {
-      const token = document.createElement("span");
-      token.className = "token";
-      token.title = player.name;
-      token.textContent = player.name.slice(0, 1).toUpperCase();
+      if (special) tile.classList.add(special.type);
 
-      tokens.appendChild(token);
+      let symbol = "";
+
+      if (special?.type === "ladder") symbol = "↗";
+      if (special?.type === "trap") symbol = "↘";
+      if (special?.type === "portal") symbol = "✦";
+
+      tile.innerHTML = `
+        <span class="tile-number">${number}</span>
+        ${symbol ? `<span class="tile-symbol">${symbol}</span>` : ""}
+        ${number === 1 ? '<span class="tile-label">START</span>' : ""}
+        ${number === 30 ? '<span class="tile-label">FINISH</span>' : ""}
+        <div class="tokens"></div>
+      `;
+
+      const tokens = tile.querySelector(".tokens");
+
+      players.filter(p => p.position === number).forEach(p => {
+        const token = document.createElement("span");
+        token.className = "token";
+        token.textContent = p.name.slice(0, 1).toUpperCase();
+        token.title = p.name;
+        tokens.appendChild(token);
+      });
+
+      board.appendChild(tile);
     });
-
-    board.appendChild(tile);
   }
 }
 
-// LISTA PARTICIPANȚILOR
+function renderPlayers(players, question) {
+  const container = $("players");
+  container.innerHTML = "";
 
-function renderPlayers(players) {
   $("playerCount").textContent = players.length;
-  $("players").innerHTML = "";
 
   [...players]
-    .sort((a, b) =>
-      b.position - a.position || b.score - a.score
-    )
-    .forEach(player => {
-      const item = document.createElement("div");
-      item.className = "person";
+    .sort((a, b) => b.position - a.position || b.score - a.score)
+    .forEach((p, index) => {
+      const card = document.createElement("div");
+      card.className = "person";
 
       const name = document.createElement("div");
       name.className = "person-name";
-      name.textContent = player.name;
+      name.textContent = `${index + 1}. ${p.name}`;
 
-      const status = document.createElement("div");
-      status.className = "status";
+      const status = document.createElement("span");
+      status.className = "status " + (p.answered ? "done" : "active");
+      status.textContent = !p.connected ? "OFFLINE" :
+        p.answered ? (p.correct ? "CORECT" : "GREȘIT") : "ÎN JOC";
 
-      status.textContent = !player.connected
-        ? "DECONECTAT"
-        : player.answered
-          ? "A RĂSPUNS"
-          : "ÎN JOC";
+      const progress = document.createElement("div");
+      progress.className = "mini-progress";
+
+      const fill = document.createElement("div");
+      fill.style.width = `${p.position / 30 * 100}%`;
+      progress.appendChild(fill);
 
       const meta = document.createElement("div");
       meta.className = "person-meta";
+      meta.textContent = `Poziția ${p.position}/30 · ${p.score} XP`;
 
-      meta.textContent =
-        `Poziția ${player.position}/30 · ${player.score} puncte`;
+      card.append(name, status, progress, meta);
 
-      item.append(name, status, meta);
-
-      if (
-        player.answer !== null &&
-        latestState?.question
-      ) {
+      if (p.answer !== null && question) {
         const answer = document.createElement("div");
         answer.className = "person-answer";
-
         answer.textContent =
-          `Răspuns: ${latestState.question.a[player.answer]} · ` +
-          (player.correct ? "Corect" : "Greșit");
-
-        item.appendChild(answer);
+          `Răspuns: ${question.a[p.answer]} · ${p.correct ? "Corect" : "Greșit"}`;
+        card.appendChild(answer);
       }
 
-      $("players").appendChild(item);
+      if (p.lastMove?.type !== "normal" && p.lastMove) {
+        const move = document.createElement("div");
+        move.className = "move-notice";
+        move.textContent = `${p.lastMove.name}: ${p.lastMove.from} → ${p.lastMove.to}`;
+        card.appendChild(move);
+      }
+
+      container.appendChild(card);
     });
 }
 
-// AFIȘAREA ÎNTREBĂRILOR PE TELEFOANE
-
 function renderQuestion(question, state) {
   const area = $("questionArea");
-
   area.innerHTML = "";
 
   if (!question) return;
@@ -199,11 +181,14 @@ function renderQuestion(question, state) {
 
   const category = document.createElement("div");
   category.className = "qcat";
-
   category.textContent =
     `RUNDA ${state.round + 1}/${state.total} · ${question.cat}`;
 
-  const title = document.createElement("div");
+  const difficulty = document.createElement("span");
+  difficulty.className = `difficulty ${question.difficulty.toLowerCase()}`;
+  difficulty.textContent = question.difficulty;
+
+  const title = document.createElement("h2");
   title.className = "qtext";
   title.textContent = question.q;
 
@@ -212,11 +197,12 @@ function renderQuestion(question, state) {
 
   question.a.forEach((answer, index) => {
     const button = document.createElement("button");
-
     button.className = "answer";
 
-    button.textContent =
-      `${String.fromCharCode(65 + index)}. ${answer}`;
+    button.innerHTML = `
+      <span class="answer-letter">${String.fromCharCode(65 + index)}</span>
+      <span>${answer}</span>
+    `;
 
     button.disabled = answered;
 
@@ -224,220 +210,147 @@ function renderQuestion(question, state) {
       if (answered) return;
 
       answered = true;
+      socket.emit("answer", { choice: index });
 
-      socket.emit("answer", {
-        choice: index
-      });
-
-      [...answers.children].forEach(item => {
-        item.disabled = true;
-      });
+      [...answers.children].forEach(b => b.disabled = true);
 
       button.classList.add("selected");
-
-      $("feedback").textContent =
-        "Răspuns trimis! Așteaptă următoarea rundă.";
+      $("feedback").textContent = "Răspuns trimis! Așteaptă următoarea rundă.";
     };
 
     answers.appendChild(button);
   });
 
-  card.append(category, title, answers);
+  card.append(category, difficulty, title, answers);
   area.appendChild(card);
-
-  // IMPORTANT: FACE ÎNTREBAREA VIZIBILĂ
-  show("questionArea");
 }
 
-// ACTUALIZARE ÎN TIMP REAL
+function renderRanks(players) {
+  const container = $("finalRanks");
+  container.innerHTML = "";
+
+  [...players]
+    .sort((a, b) => b.position - a.position || b.score - a.score)
+    .forEach((p, index) => {
+      const row = document.createElement("div");
+      row.className = "rank-row";
+
+      const name = document.createElement("strong");
+      name.textContent = `${index + 1}. ${p.name}`;
+
+      const result = document.createElement("span");
+      result.textContent = `${p.position}/30 · ${p.score} XP`;
+
+      row.append(name, result);
+      container.appendChild(row);
+    });
+}
 
 socket.on("state", state => {
   latestState = state;
 
-  // ==========================
-  // ECRANUL GAZDEI
-  // ==========================
-
   if (role === "host") {
-    renderBoard(state.players);
-    renderPlayers(state.players);
+    renderBoard(state.players, state.specialTiles);
+    renderPlayers(state.players, state.question);
 
     $("timer").textContent =
-      state.status === "playing"
-        ? `${state.timeLeft}s`
-        : "";
+      state.status === "playing" ? state.timeLeft + "s" : "";
 
-    $("boardStatus").textContent =
-      state.status === "lobby"
-        ? "Așteptăm jucătorii"
-        : state.status === "playing"
-          ? `Runda ${state.round + 1} din ${state.total}`
-          : "Joc încheiat";
+    $("roundLabel").textContent =
+      state.status === "playing"
+        ? `RUNDA ${state.round + 1} / ${state.total}`
+        : state.status === "lobby" ? "PREGĂTIT DE START" : "JOC ÎNCHEIAT";
 
     if (state.status === "lobby") {
       show("hostControls");
       hide("hostQuestion");
-      hide("finished");
-
       $("startBtn").disabled = !state.players.length;
     }
 
-    else if (state.status === "playing") {
+    if (state.status === "playing") {
       hide("hostControls");
-      hide("finished");
       show("hostQuestion");
 
-      const question = state.question;
+      if (lastRound !== state.round) {
+        lastRound = state.round;
+        $("hostQuestion").innerHTML = "";
 
-      $("hostQuestion").innerHTML = `
-        <div class="question-card">
-          <div class="qcat">
-            ${escapeHtml(question.cat)} · RUNDA ${state.round + 1}
-          </div>
+        const question = state.question;
+        const card = document.createElement("div");
+        card.className = "host-question-card";
 
-          <div class="qtext">
-            ${escapeHtml(question.q)}
-          </div>
+        const label = document.createElement("div");
+        label.className = "eyebrow";
+        label.textContent = question.cat;
 
-          <p class="muted small">
-            Răspunsurile participanților apar în timp real
-            în panoul din stânga.
-          </p>
+        const title = document.createElement("h3");
+        title.textContent = question.q;
 
-          <button id="nextBtn" class="secondary wide">
-            Următoarea rundă
-          </button>
-        </div>
-      `;
+        const hint = document.createElement("p");
+        hint.className = "muted small";
+        hint.textContent = "Participanții răspund individual de pe telefoane.";
 
-      $("nextBtn").onclick = () => {
-        socket.emit("nextRound");
-      };
+        card.append(label, title, hint);
+        $("hostQuestion").appendChild(card);
+      }
+
+      $("answeredCount").textContent =
+        state.players.filter(p => p.answered).length;
     }
 
-    else if (state.status === "finished") {
-      hide("hostControls");
-      hide("hostQuestion");
+    if (state.status === "finished") {
       hide("host");
       show("finished");
-
-      renderFinalRanks(state.players);
+      renderRanks(state.players);
     }
   }
 
-  // ==========================
-  // ECRANUL PARTICIPANTULUI
-  // ==========================
-
   if (role === "player") {
-    const me = state.players.find(
-      player => player.id === (myId || socket.id)
-    );
+    const me = state.players.find(p => p.id === socket.id);
 
     if (me) {
-      $("playerPosition").textContent =
-        `Poziția: ${me.position} / 30`;
-
-      $("playerScore").textContent =
-        `${me.score} puncte`;
-
-      $("progressBar").style.width =
-        (me.position / 30 * 100) + "%";
+      $("playerPosition").textContent = `${me.position} / 30`;
+      $("playerScore").textContent = `${me.score} XP`;
+      $("progressBar").style.width = `${me.position / 30 * 100}%`;
     }
-
-    // AȘTEPTARE
 
     if (state.status === "lobby") {
       show("waiting");
       hide("questionArea");
-      hide("finished");
-
       $("feedback").textContent = "";
     }
 
-    // JOC ACTIV
-
-    else if (state.status === "playing") {
+    if (state.status === "playing") {
       hide("waiting");
-      hide("finished");
 
-      // FACEM VIZIBIL CONTAINERUL ÎNTREBĂRII
-      show("questionArea");
-
-      // ÎNTREBARE NOUĂ
       if (lastRound !== state.round) {
         lastRound = state.round;
         answered = false;
-
         $("feedback").textContent = "";
-
         renderQuestion(state.question, state);
       }
 
-      // VERIFICĂM DACĂ A RĂSPUNS DEJA
       if (me?.answered) {
         answered = true;
 
-        show("questionArea");
-
         [...$("questionArea").querySelectorAll("button")]
-          .forEach(button => {
-            button.disabled = true;
-          });
+          .forEach(button => button.disabled = true);
 
         $("feedback").textContent = me.correct
-          ? "✓ Răspuns corect! Ai avansat."
-          : "Răspuns greșit. Încearcă la următoarea rundă.";
+          ? `✓ CORECT! Ai avansat pe tabla de joc. ${me.lastMove?.name || ""}`
+          : "✕ Răspuns greșit. Pregătește-te pentru următoarea rundă.";
       }
     }
 
-    // FINALUL JOCULUI
-
-    else if (state.status === "finished") {
+    if (state.status === "finished") {
       hide("player");
-      hide("questionArea");
-      hide("waiting");
       show("finished");
-
-      renderFinalRanks(state.players);
+      renderRanks(state.players);
     }
   }
 });
 
-// CLASAMENT FINAL
-
-function renderFinalRanks(players) {
-  $("finalRanks").innerHTML = "";
-
-  [...players]
-    .sort((a, b) =>
-      b.position - a.position || b.score - a.score
-    )
-    .forEach((player, index) => {
-      const item = document.createElement("div");
-      item.className = "person";
-
-      const name = document.createElement("span");
-      name.className = "person-name";
-      name.textContent = `${index + 1}. ${player.name}`;
-
-      const rank = document.createElement("span");
-      rank.className = "rank";
-
-      rank.textContent =
-        `${player.position}/30 · ${player.score}p`;
-
-      item.append(name, rank);
-      $("finalRanks").appendChild(item);
-    });
-}
-
-// CAMERA ÎNCHISĂ
-
 socket.on("roomClosed", () => {
   toast("Gazda a închis camera.");
-
-  setTimeout(() => {
-    location.reload();
-  }, 1800);
+  setTimeout(() => location.reload(), 1800);
 });
